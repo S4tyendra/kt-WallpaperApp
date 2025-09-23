@@ -20,7 +20,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.WallpaperHelper">
         <activity
-            android:name=".MainActivity"
+            android:name=".WallpaperApplication"
             android:exported="true"
             android:label="@string/app_name"
             android:theme="@style/Theme.WallpaperHelper">

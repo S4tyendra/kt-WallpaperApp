@@ -62,7 +62,7 @@ fun GalleryScreen(
     viewModel: WallpaperViewModel,
     onWallpaperClick: (WallpaperFile) -> Unit
 ) {
-    val wallpapers = viewModel.wallpapers.collectAsLazyPagingItems()
+    val wallpapers = viewModel.wallpapers?.collectAsLazyPagingItems()
 
     Scaffold(
         topBar = {
@@ -95,7 +95,7 @@ fun GalleryScreen(
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
-            when (wallpapers.loadState.refresh) {
+            when (wallpapers?.loadState?.refresh) {
                 is LoadState.Loading -> {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
@@ -129,31 +129,35 @@ fun GalleryScreen(
                         verticalItemSpacing = 8.dp,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        items(
-                            count = wallpapers.itemCount,
-                            key = { index -> wallpapers[index]?.id ?: index }
-                        ) { index ->
-                            wallpapers[index]?.let { wallpaper ->
-                                WallpaperCard(
-                                    wallpaper = wallpaper,
-                                    onClick = { onWallpaperClick(wallpaper) }
-                                )
+                        if (wallpapers != null) {
+                            items(
+                                count = wallpapers.itemCount,
+                                key = { index -> wallpapers[index]?.id ?: index }
+                            ) { index ->
+                                wallpapers[index]?.let { wallpaper ->
+                                    WallpaperCard(
+                                        wallpaper = wallpaper,
+                                        onClick = { onWallpaperClick(wallpaper) }
+                                    )
+                                }
                             }
                         }
 
-                        if (wallpapers.loadState.append is LoadState.Loading) {
-                            item(span = StaggeredGridItemSpan.FullLine) {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(16.dp),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    CircularProgressIndicator(
-                                        color = MaterialTheme.colorScheme.primary,
-                                        strokeWidth = 2.dp,
-                                        modifier = Modifier.size(32.dp)
-                                    )
+                        if (wallpapers != null) {
+                            if (wallpapers.loadState.append is LoadState.Loading) {
+                                item(span = StaggeredGridItemSpan.FullLine) {
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(16.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        CircularProgressIndicator(
+                                            color = MaterialTheme.colorScheme.primary,
+                                            strokeWidth = 2.dp,
+                                            modifier = Modifier.size(32.dp)
+                                        )
+                                    }
                                 }
                             }
                         }
