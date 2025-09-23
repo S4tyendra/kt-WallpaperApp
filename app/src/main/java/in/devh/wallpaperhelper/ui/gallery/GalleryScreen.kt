@@ -193,7 +193,7 @@ fun WallpaperCard(
                     .crossfade(true)
                     .size(Size.ORIGINAL)
                     .build(),
-                contentDescription = wallpaper.name,
+                contentDescription = "wallpaper.name",
                 contentScale = ContentScale.Crop,
                 onSuccess = { isLoading = false },
                 modifier = Modifier

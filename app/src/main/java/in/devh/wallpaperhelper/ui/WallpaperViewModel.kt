@@ -11,6 +11,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.paging.cachedIn
+import `in`.devh.wallpaperhelper.data.FavoritesManager
+import `in`.devh.wallpaperhelper.data.model.WallpaperFile
 import `in`.devh.wallpaperhelper.data.repository.WallpaperRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.*
@@ -28,7 +30,7 @@ data class WallpaperUiState(
     val userMessage: String? = null
 )
 
-class WallpaperViewModel(private val repository: WallpaperRepository? = null) : ViewModel() {
+class WallpaperViewModel(private val repository: WallpaperRepository? = null, private val favoritesManager: FavoritesManager) : ViewModel() {
 
     // Wallpapers from the repository (for gallery functionality)
     val wallpapers = repository?.getWallpapers()?.cachedIn(viewModelScope)
@@ -49,6 +51,22 @@ class WallpaperViewModel(private val repository: WallpaperRepository? = null) : 
             }
         }
     }
+    suspend fun isFavorite(wallpaperId: String): Boolean {
+        return favoritesManager.isFavorite(wallpaperId)
+    }
+    fun toggleFavorite(wallpaperId: String, wallpaperName: String) {
+        viewModelScope.launch {
+            if (favoritesManager.isFavorite(wallpaperId)) {
+                favoritesManager.removeFavorite(wallpaperId)
+            } else {
+                // We need the full WallpaperFile object. For simplicity, we create it here.
+                // A better approach would be to pass the whole object from the screen.
+                favoritesManager.addFavorite(WallpaperFile(id = wallpaperId))
+            }
+            // You might want to update a UI state here to force the icon to recompose immediately
+        }
+    }
+
 
     // Repository-based wallpaper setting (for gallery functionality)
     fun setWallpaper(context: Context, wallpaperId: String) {
@@ -130,11 +148,11 @@ class WallpaperViewModel(private val repository: WallpaperRepository? = null) : 
 
     // ViewModel Factory to allow passing dependencies
     companion object {
-        fun provideFactory(repository: WallpaperRepository? = null): ViewModelProvider.Factory =
+        fun provideFactory(repository: WallpaperRepository, favoritesManager: FavoritesManager): ViewModelProvider.Factory =
             object : ViewModelProvider.Factory {
                 @Suppress("UNCHECKED_CAST")
                 override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                    return WallpaperViewModel(repository) as T
+                    return WallpaperViewModel(repository,favoritesManager) as T
                 }
             }
     }

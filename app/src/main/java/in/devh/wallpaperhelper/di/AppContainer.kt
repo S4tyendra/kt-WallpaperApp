@@ -35,4 +35,6 @@ class AppContainer {
     val wallpaperRepository: WallpaperRepository by lazy {
         WallpaperRepository(wallpaperApi)
     }
+
+    val favoritesRepository = FavoritesRepository()
 }

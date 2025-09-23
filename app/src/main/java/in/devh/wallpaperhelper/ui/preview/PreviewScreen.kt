@@ -46,6 +46,9 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import `in`.devh.wallpaperhelper.ui.WallpaperViewModel
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.runtime.produceState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -57,6 +60,10 @@ fun PreviewScreen(
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsState()
     var showSetDialog by remember { mutableStateOf(false) }
+    val isFavorite by produceState(initialValue = false, key1 = wallpaperId) {
+        value = viewModel.isFavorite(wallpaperId)
+    }
+
 
     // Show a toast when a user message appears
     LaunchedEffect(uiState.userMessage) {
@@ -73,6 +80,19 @@ fun PreviewScreen(
         topBar = {
             TopAppBar(
                 title = { },
+                actions = { // Add an action icon for favoriting
+                    IconButton(onClick = {
+                        viewModel.toggleFavorite(wallpaperId) // Pass name if available
+                    }) {
+                        Icon(
+                            imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                            contentDescription = "Favorite",
+                            tint = if (isFavorite) Color.Red else Color.White
+                        )
+                    }
+                },
+
+
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(

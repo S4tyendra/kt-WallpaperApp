@@ -17,7 +17,7 @@ fun WallpaperApp() {
 
     // Create the ViewModel using our factory
     val viewModel: WallpaperViewModel = viewModel(
-        factory = WallpaperViewModel.provideFactory(appContainer.wallpaperRepository)
+        factory = WallpaperViewModel.provideFactory(appContainer.wallpaperRepository, appContainer.favoritesRepository)
     )
 
     NavHost(navController = navController, startDestination = "gallery") {
