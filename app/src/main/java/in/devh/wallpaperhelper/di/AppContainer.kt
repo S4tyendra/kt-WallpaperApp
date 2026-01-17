@@ -1,7 +1,9 @@
 package `in`.devh.wallpaperhelper.di
 
+import android.content.Context
 import `in`.devh.wallpaperhelper.data.network.WallpaperApi
 import `in`.devh.wallpaperhelper.data.repository.WallpaperRepository
+import `in`.devh.wallpaperhelper.data.repository.FavoritesRepository
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import okhttp3.OkHttpClient
@@ -11,7 +13,7 @@ import retrofit2.converter.moshi.MoshiConverterFactory
 import java.util.concurrent.TimeUnit
 
 // Manual DI container for the app
-class AppContainer {
+class AppContainer(private val context: Context) {
 
     private val moshi = Moshi.Builder()
         .addLast(KotlinJsonAdapterFactory())
@@ -36,5 +38,5 @@ class AppContainer {
         WallpaperRepository(wallpaperApi)
     }
 
-    val favoritesRepository = FavoritesRepository()
+    val favoritesRepository = FavoritesRepository(context)
 }

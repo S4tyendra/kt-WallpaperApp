@@ -1,27 +1,30 @@
 package `in`.devh.wallpaperhelper.data
 
 import android.content.Context
-import com.squareup.moshi.Moshi
-import com.squareup.moshi.Types
 import `in`.devh.wallpaperhelper.data.model.WallpaperFile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
 import java.io.File
 
 class FavoritesManager(context: Context) {
 
     private val appContext = context.applicationContext
-    private val moshi = Moshi.Builder().build()
     private val favoritesFile = File(appContext.filesDir, "favorites.json")
-
-    private val listType = Types.newParameterizedType(List::class.java, WallpaperFile::class.java)
-    private val jsonAdapter = moshi.adapter<List<WallpaperFile>>(listType)
 
     suspend fun getFavorites(): List<WallpaperFile> = withContext(Dispatchers.IO) {
         if (!favoritesFile.exists()) return@withContext emptyList()
         try {
             val json = favoritesFile.readText()
-            jsonAdapter.fromJson(json) ?: emptyList()
+            val jsonArray = JSONArray(json)
+            val favorites = mutableListOf<WallpaperFile>()
+            for (i in 0 until jsonArray.length()) {
+                val jsonObject = jsonArray.getJSONObject(i)
+                val id = jsonObject.getString("id")
+                favorites.add(WallpaperFile(id = id))
+            }
+            favorites
         } catch (e: Exception) {
             emptyList()
         }
@@ -46,7 +49,12 @@ class FavoritesManager(context: Context) {
     }
 
     private fun saveFavorites(favorites: List<WallpaperFile>) {
-        val json = jsonAdapter.toJson(favorites)
-        favoritesFile.writeText(json)
+        val jsonArray = JSONArray()
+        favorites.forEach { wallpaper ->
+            val jsonObject = JSONObject()
+            jsonObject.put("id", wallpaper.id)
+            jsonArray.put(jsonObject)
+        }
+        favoritesFile.writeText(jsonArray.toString())
     }
 }
